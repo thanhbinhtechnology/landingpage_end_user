@@ -3,7 +3,7 @@ import { FAQS } from '@/lib/data';
 import { siteConfig } from '@/lib/site';
 
 export function createMetadata(overrides?: Partial<Metadata>): Metadata {
-  const { name, title, description, url, keywords, ogImage } = siteConfig;
+  const { name, title, description, url, keywords } = siteConfig;
 
   return {
     metadataBase: new URL(url),
@@ -28,13 +28,12 @@ export function createMetadata(overrides?: Partial<Metadata>): Metadata {
       siteName: name,
       title,
       description,
-      images: [{ url: ogImage, width: 1200, height: 630, alt: title }],
+      // OG image: app/opengraph-image.tsx (file-based metadata)
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: [ogImage],
       creator: siteConfig.twitterHandle,
     },
     robots: {

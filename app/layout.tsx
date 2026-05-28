@@ -29,11 +29,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="vi" className={`${lexend.variable} ${cormorant.variable}`}>
-      <head>
-        <link rel="icon" href="/favicon.ico" sizes="any" />
-      </head>
-      <body className="font-sans antialiased">
+    <html
+      lang="vi"
+      className={`${lexend.variable} ${cormorant.variable}`}
+      suppressHydrationWarning
+    >
+      <body className="font-sans antialiased" suppressHydrationWarning>
         <JsonLd />
         {children}
       </body>
