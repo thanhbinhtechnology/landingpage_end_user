@@ -4,8 +4,8 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Trang chủ', href: '/' },
   { label: 'Mẫu thiệp', href: '/mau-thiep' },
   { label: 'Thiệp đã tạo', href: '/#stories' },
-  { label: 'Gói dịch vụ', href: '/#pricing' },
-  { label: 'Liên hệ', href: '/#footer' },
+  { label: 'Gói dịch vụ', href: '/goi-dich-vu' },
+  { label: 'Liên hệ', href: '/lien-he' },
 ];
 
 export { TEMPLATES } from '@/lib/templates';

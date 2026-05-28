@@ -12,6 +12,7 @@ interface SoftButtonProps {
   className?: string;
   icon?: ReactNode;
   href?: string;
+  type?: 'button' | 'submit';
 }
 
 const variants: Record<Variant, string> = {
@@ -42,6 +43,7 @@ export default function SoftButton({
   className = '',
   icon,
   href,
+  type = 'button',
 }: SoftButtonProps) {
   const classes = `btn-soft group flex items-center justify-center gap-3 ${variants[variant]} ${className}`;
 
@@ -65,6 +67,7 @@ export default function SoftButton({
 
   return (
     <motion.button
+      type={type}
       whileHover={{ y: -4, scale: 1.02 }}
       whileTap={{ scale: 0.97 }}
       transition={{ type: 'spring', stiffness: 400, damping: 22 }}

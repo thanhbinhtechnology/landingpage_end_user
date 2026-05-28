@@ -12,12 +12,12 @@ const footerLinks: Record<string, FooterLink[]> = {
     { label: 'Mẫu thiệp cưới', href: '/mau-thiep' },
     { label: 'Thiệp đính hôn', href: '/mau-thiep' },
     { label: 'Save the Date', href: '/mau-thiep' },
-    { label: 'Báo giá Premium', href: '/#pricing' },
+    { label: 'Báo giá Premium', href: '/goi-dich-vu' },
   ],
   'Công ty': [
     { label: 'Về WeddingLove', href: '/#footer' },
     { label: 'Blog cưới', href: '/#footer' },
-    { label: 'Liên hệ', href: '/#footer' },
+    { label: 'Liên hệ', href: '/lien-he' },
     { label: 'Sự nghiệp', href: '/#footer' },
   ],
   'Hỗ trợ': [
