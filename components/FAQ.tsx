@@ -10,7 +10,7 @@ export default function FAQ() {
   const [openId, setOpenId] = useState<string | null>(FAQS[0].id);
 
   return (
-    <section id="faq" className="py-28 bg-gradient-to-b from-blue-50/40 via-white/50 to-blue-50/30 relative overflow-hidden">
+    <section id="faq" className="py-28 bg-gradient-to-b from-blue-50/40 via-white/50 to-blue-50/30 relative overflow-hidden scroll-mt-28">
       <div className="absolute top-20 right-0 w-72 h-72 bg-brand-secondary/50 rounded-full blur-[100px] pointer-events-none" />
 
       <div className="px-6 md:px-20 max-w-[1440px] mx-auto relative z-10">

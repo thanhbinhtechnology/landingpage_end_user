@@ -3,12 +3,19 @@
 import { motion, useScroll, useTransform } from 'motion/react';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Heart } from 'lucide-react';
 import { NAV_ITEMS } from '@/lib/data';
 
+function isNavActive(pathname: string, href: string): boolean {
+  if (href === '/') return pathname === '/';
+  if (href.startsWith('/')) return pathname === href || pathname.startsWith(`${href}/`);
+  return false;
+}
+
 export default function Header() {
+  const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
-  const [activeItem, setActiveItem] = useState('Trang chủ');
   const { scrollY } = useScroll();
   const navY = useTransform(scrollY, [0, 80], [0, -4]);
   const navScale = useTransform(scrollY, [0, 80], [1, 0.98]);
@@ -51,23 +58,38 @@ export default function Header() {
           </Link>
 
           <div className="hidden lg:flex items-center gap-8">
-            {NAV_ITEMS.map((item, idx) => (
-              <motion.a
-                key={item.label}
-                href={item.href}
-                onClick={() => setActiveItem(item.label)}
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1 + idx * 0.06, duration: 0.5 }}
-                className={`nav-link ${
-                  activeItem === item.label
-                    ? 'active text-brand-primary'
-                    : 'text-on-surface-variant hover:text-brand-primary'
-                }`}
-              >
-                {item.label}
-              </motion.a>
-            ))}
+            {NAV_ITEMS.map((item, idx) => {
+              const active = isNavActive(pathname, item.href);
+              const className = `nav-link ${active ? 'active text-brand-primary' : 'text-on-surface-variant hover:text-brand-primary'}`;
+
+              if (item.href.startsWith('/') || item.href.startsWith('/#')) {
+                return (
+                  <motion.div
+                    key={item.label}
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.1 + idx * 0.06, duration: 0.5 }}
+                  >
+                    <Link href={item.href} className={className}>
+                      {item.label}
+                    </Link>
+                  </motion.div>
+                );
+              }
+
+              return (
+                <motion.a
+                  key={item.label}
+                  href={item.href}
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.1 + idx * 0.06, duration: 0.5 }}
+                  className={className}
+                >
+                  {item.label}
+                </motion.a>
+              );
+            })}
           </div>
         </div>
 

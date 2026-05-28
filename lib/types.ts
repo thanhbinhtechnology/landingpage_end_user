@@ -3,11 +3,14 @@ export interface NavItem {
   href: string;
 }
 
+export type TemplateCategory = 'all' | 'minimal' | 'classic' | 'modern' | 'premium';
+
 export interface Template {
   id: string;
   title: string;
   description: string;
   image: string;
+  category: TemplateCategory;
   isPremium?: boolean;
 }
 

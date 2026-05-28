@@ -1,6 +1,7 @@
 'use client';
 
 import { motion } from 'motion/react';
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 type Variant = 'primary' | 'secondary' | 'ghost';
@@ -10,6 +11,7 @@ interface SoftButtonProps {
   variant?: Variant;
   className?: string;
   icon?: ReactNode;
+  href?: string;
 }
 
 const variants: Record<Variant, string> = {
@@ -21,25 +23,54 @@ const variants: Record<Variant, string> = {
     'bg-white/80 text-on-surface-variant backdrop-blur-sm border border-white/60 shadow-soft-sm hover:bg-white',
 };
 
-export default function SoftButton({
-  children,
-  variant = 'primary',
-  className = '',
-  icon,
-}: SoftButtonProps) {
+function ButtonContent({ children, icon }: { children: ReactNode; icon?: ReactNode }) {
   return (
-    <motion.button
-      whileHover={{ y: -4, scale: 1.02 }}
-      whileTap={{ scale: 0.97 }}
-      transition={{ type: 'spring', stiffness: 400, damping: 22 }}
-      className={`btn-soft group flex items-center justify-center gap-3 ${variants[variant]} ${className}`}
-    >
+    <>
       <span className="relative z-10">{children}</span>
       {icon && (
         <span className="relative z-10 transition-transform duration-300 group-hover:translate-x-1">
           {icon}
         </span>
       )}
+    </>
+  );
+}
+
+export default function SoftButton({
+  children,
+  variant = 'primary',
+  className = '',
+  icon,
+  href,
+}: SoftButtonProps) {
+  const classes = `btn-soft group flex items-center justify-center gap-3 ${variants[variant]} ${className}`;
+
+  if (href) {
+    return (
+      <motion.div
+        whileHover={{ y: -4, scale: 1.02 }}
+        whileTap={{ scale: 0.97 }}
+        transition={{ type: 'spring', stiffness: 400, damping: 22 }}
+        className="inline-flex"
+      >
+        <Link href={href} className={classes}>
+          <ButtonContent icon={icon}>{children}</ButtonContent>
+          {variant === 'primary' && (
+            <span className="absolute inset-0 rounded-full bg-gradient-to-t from-white/0 via-white/10 to-white/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+          )}
+        </Link>
+      </motion.div>
+    );
+  }
+
+  return (
+    <motion.button
+      whileHover={{ y: -4, scale: 1.02 }}
+      whileTap={{ scale: 0.97 }}
+      transition={{ type: 'spring', stiffness: 400, damping: 22 }}
+      className={classes}
+    >
+      <ButtonContent icon={icon}>{children}</ButtonContent>
       {variant === 'primary' && (
         <span className="absolute inset-0 rounded-full bg-gradient-to-t from-white/0 via-white/10 to-white/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
       )}

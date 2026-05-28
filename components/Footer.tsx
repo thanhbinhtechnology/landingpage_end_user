@@ -1,13 +1,30 @@
 'use client';
 
 import { motion } from 'motion/react';
+import Link from 'next/link';
 import { Globe, Film, Share2, Heart } from 'lucide-react';
 import { fadeUp, viewportOnce } from '@/lib/motion';
 
-const footerLinks = {
-  'Sản phẩm': ['Mẫu thiệp cưới', 'Thiệp đính hôn', 'Save the Date', 'Báo giá Premium'],
-  'Công ty': ['Về WeddingLove', 'Blog cưới', 'Liên hệ', 'Sự nghiệp'],
-  'Hỗ trợ': ['Trung tâm trợ giúp', 'Hướng dẫn tạo thiệp', 'Chính sách bảo mật'],
+type FooterLink = { label: string; href: string };
+
+const footerLinks: Record<string, FooterLink[]> = {
+  'Sản phẩm': [
+    { label: 'Mẫu thiệp cưới', href: '/mau-thiep' },
+    { label: 'Thiệp đính hôn', href: '/mau-thiep' },
+    { label: 'Save the Date', href: '/mau-thiep' },
+    { label: 'Báo giá Premium', href: '/#pricing' },
+  ],
+  'Công ty': [
+    { label: 'Về WeddingLove', href: '/#footer' },
+    { label: 'Blog cưới', href: '/#footer' },
+    { label: 'Liên hệ', href: '/#footer' },
+    { label: 'Sự nghiệp', href: '/#footer' },
+  ],
+  'Hỗ trợ': [
+    { label: 'Trung tâm trợ giúp', href: '/#faq' },
+    { label: 'Hướng dẫn tạo thiệp', href: '/#how-it-works' },
+    { label: 'Chính sách bảo mật', href: '/#footer' },
+  ],
 };
 
 export default function Footer() {
@@ -60,15 +77,15 @@ export default function Footer() {
               </h4>
               <ul className="space-y-4 font-sans text-sm text-gray-400">
                 {links.map((link) => (
-                  <li key={link}>
-                    <motion.a
-                      href="#"
-                      whileHover={{ x: 4, color: '#235DE6' }}
-                      transition={{ duration: 0.2 }}
-                      className="inline-block hover:text-brand-primary transition-colors duration-300"
-                    >
-                      {link}
-                    </motion.a>
+                  <li key={link.label}>
+                    <motion.div whileHover={{ x: 4 }} transition={{ duration: 0.2 }}>
+                      <Link
+                        href={link.href}
+                        className="inline-block hover:text-brand-primary transition-colors duration-300"
+                      >
+                        {link.label}
+                      </Link>
+                    </motion.div>
                   </li>
                 ))}
               </ul>

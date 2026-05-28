@@ -3,7 +3,7 @@
 import { motion, AnimatePresence } from 'motion/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState, useEffect, useCallback } from 'react';
-import { TEMPLATES } from '@/lib/data';
+import { TEMPLATES } from '@/lib/templates';
 import SoftButton from '@/components/ui/SoftButton';
 import { fadeUp, viewportOnce } from '@/lib/motion';
 
@@ -150,7 +150,7 @@ export default function TemplateGallery() {
           viewport={viewportOnce}
           className="text-center"
         >
-          <SoftButton variant="primary" icon={<ChevronRight size={20} />}>
+          <SoftButton variant="primary" href="/mau-thiep" icon={<ChevronRight size={20} />}>
             Xem tất cả mẫu thiệp
           </SoftButton>
           <p className="mt-6 font-sans text-on-surface-variant opacity-60 text-sm">

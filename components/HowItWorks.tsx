@@ -28,7 +28,7 @@ const STEPS = [
 
 export default function HowItWorks() {
   return (
-    <section id="how-it-works" className="py-28 bg-surface/80 overflow-hidden relative">
+    <section id="how-it-works" className="py-28 bg-surface/80 overflow-hidden relative scroll-mt-28">
       <div className="px-6 md:px-20 max-w-[1200px] mx-auto">
         <div className="text-center mb-20">
           <motion.h2

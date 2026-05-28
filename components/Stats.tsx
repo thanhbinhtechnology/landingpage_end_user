@@ -51,7 +51,7 @@ export default function Stats() {
   }, []);
 
   return (
-    <section id="stories" className="py-24 md:py-28 bg-white overflow-hidden relative">
+    <section id="stories" className="py-24 md:py-28 bg-white overflow-hidden relative scroll-mt-28">
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[min(600px,90vw)] h-[280px] bg-brand-secondary/30 rounded-full blur-[100px] pointer-events-none" />
 
       <div className="px-6 md:px-12 lg:px-20 max-w-[1200px] mx-auto relative z-10">
