@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Heart } from 'lucide-react';
 import { NAV_ITEMS } from '@/lib/data';
+import { useAuthModal } from '@/components/auth/auth-modal-context';
+import { useAppSelector } from '@/stores/hooks';
 
 function isNavActive(pathname: string, href: string): boolean {
   if (href === '/') return pathname === '/';
@@ -14,6 +16,8 @@ function isNavActive(pathname: string, href: string): boolean {
 }
 
 export default function Header() {
+  const { openAuth } = useAuthModal();
+  const isAuthenticated = useAppSelector((s) => s.auth.isAuthenticated);
   const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
   const { scrollY } = useScroll();
@@ -35,11 +39,10 @@ export default function Header() {
     >
       <motion.nav
         style={{ y: navY, scale: navScale }}
-        className={`max-w-7xl mx-auto flex justify-between items-center rounded-[2rem] transition-all duration-500 py-3 px-6 md:px-8 ${
-          isScrolled
+        className={`max-w-7xl mx-auto flex justify-between items-center rounded-[2rem] transition-all duration-500 py-3 px-6 md:px-8 ${isScrolled
             ? 'bg-white/90 backdrop-blur-xl shadow-soft-xl border border-white/60'
             : 'bg-white/75 backdrop-blur-md shadow-soft-md border border-white/40'
-        }`}
+          }`}
       >
         <div className="flex items-center gap-8 lg:gap-12">
           <Link href="/" className="flex items-center gap-3 group">
@@ -93,22 +96,39 @@ export default function Header() {
           </div>
         </div>
 
-        <div className="flex items-center gap-4 md:gap-6">
-          <motion.button
-            whileHover={{ y: -2 }}
-            className="hidden sm:block font-sans text-sm font-semibold text-on-surface-variant hover:text-brand-primary transition-colors duration-300"
-          >
-            Đăng nhập
-          </motion.button>
-          <motion.button
-            whileHover={{ y: -3, boxShadow: '0 16px 40px -8px rgba(35,93,230,0.45)' }}
-            whileTap={{ scale: 0.96 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 20 }}
-            className="bg-brand-primary text-white px-6 md:px-8 py-2.5 rounded-full font-sans text-sm font-bold shadow-soft-md hover:bg-blue-600 transition-colors duration-300"
-          >
-            Đăng ký
-          </motion.button>
-        </div>
+        {/* <div className="flex items-center gap-4 md:gap-6">
+          {isAuthenticated ? (
+            <motion.div whileHover={{ y: -2 }}>
+              <Link
+                href="/dashboard"
+                className="inline-block bg-brand-primary text-white px-6 md:px-8 py-2.5 rounded-full font-sans text-sm font-bold shadow-soft-md hover:bg-blue-600 transition-colors duration-300"
+              >
+                Tài khoản
+              </Link>
+            </motion.div>
+          ) : (
+            <>
+              <motion.button
+                type="button"
+                whileHover={{ y: -2 }}
+                onClick={() => openAuth('login')}
+                className="hidden sm:block font-sans text-sm font-semibold text-on-surface-variant hover:text-brand-primary transition-colors duration-300"
+              >
+                Đăng nhập
+              </motion.button>
+              <motion.button
+                type="button"
+                whileHover={{ y: -3, boxShadow: '0 16px 40px -8px rgba(35,93,230,0.45)' }}
+                whileTap={{ scale: 0.96 }}
+                transition={{ type: 'spring', stiffness: 400, damping: 20 }}
+                onClick={() => openAuth('register')}
+                className="bg-brand-primary text-white px-6 md:px-8 py-2.5 rounded-full font-sans text-sm font-bold shadow-soft-md hover:bg-blue-600 transition-colors duration-300"
+              >
+                Đăng ký
+              </motion.button>
+            </>
+          )}
+        </div> */}
       </motion.nav>
     </motion.header>
   );

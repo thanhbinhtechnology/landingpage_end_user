@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Cormorant_Garamond, Lexend } from 'next/font/google';
 import { JsonLd } from '@/components/seo/json-ld';
+import { Providers } from '@/stores/Providers';
 import { createMetadata } from '@/lib/seo';
 import './globals.css';
 
@@ -36,7 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body className="font-sans antialiased" suppressHydrationWarning>
         <JsonLd />
-        {children}
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

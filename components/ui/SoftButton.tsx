@@ -13,6 +13,8 @@ interface SoftButtonProps {
   icon?: ReactNode;
   href?: string;
   type?: 'button' | 'submit';
+  onClick?: () => void;
+  disabled?: boolean;
 }
 
 const variants: Record<Variant, string> = {
@@ -44,6 +46,8 @@ export default function SoftButton({
   icon,
   href,
   type = 'button',
+  onClick,
+  disabled,
 }: SoftButtonProps) {
   const classes = `btn-soft group flex items-center justify-center gap-3 ${variants[variant]} ${className}`;
 
@@ -68,10 +72,12 @@ export default function SoftButton({
   return (
     <motion.button
       type={type}
-      whileHover={{ y: -4, scale: 1.02 }}
-      whileTap={{ scale: 0.97 }}
+      onClick={onClick}
+      disabled={disabled}
+      whileHover={disabled ? undefined : { y: -4, scale: 1.02 }}
+      whileTap={disabled ? undefined : { scale: 0.97 }}
       transition={{ type: 'spring', stiffness: 400, damping: 22 }}
-      className={classes}
+      className={`${classes} disabled:opacity-60 disabled:pointer-events-none`}
     >
       <ButtonContent icon={icon}>{children}</ButtonContent>
       {variant === 'primary' && (
