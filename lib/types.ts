@@ -9,9 +9,16 @@ export interface Template {
   id: string;
   title: string;
   description: string;
+  /** Ảnh preview — ưu tiên imageFull (scan toàn bộ thiệp) */
   image: string;
+  imageFull?: string;
+  thumbnailUrl?: string;
   category: TemplateCategory;
   isPremium?: boolean;
+  status?: string;
+  brideName?: string;
+  groomName?: string;
+  createdAt?: string;
 }
 
 export interface Feature {

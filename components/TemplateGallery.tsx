@@ -2,26 +2,77 @@
 
 import { motion, AnimatePresence } from 'motion/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useState, useEffect, useCallback } from 'react';
-import { TEMPLATES } from '@/lib/templates';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import SoftButton from '@/components/ui/SoftButton';
 import { fadeUp, viewportOnce } from '@/lib/motion';
+import type { Template } from '@/lib/types';
+import { formatCoupleLine, getTemplatePreviewSrc } from '@/lib/template-display';
+import TemplatePreviewImage from '@/components/templates/template-preview-image';
 
-export default function TemplateGallery() {
-  const [activeIndex, setActiveIndex] = useState(2);
+interface TemplateGalleryProps {
+  templates: Template[];
+}
 
-  const next = useCallback(() => {
-    setActiveIndex((prev) => (prev + 1) % TEMPLATES.length);
-  }, []);
+/** Thời gian giữ mỗi slide trước khi tự chuyển sang mẫu tiếp theo */
+const AUTO_ADVANCE_MS = 9000;
 
-  const prev = useCallback(() => {
-    setActiveIndex((prev) => (prev - 1 + TEMPLATES.length) % TEMPLATES.length);
-  }, []);
+const CAROUSEL_TRANSITION = {
+  type: 'spring' as const,
+  stiffness: 38,
+  damping: 26,
+  mass: 1.15,
+};
+
+export default function TemplateGallery({ templates }: TemplateGalleryProps) {
+  const count = templates.length;
+  const [activeIndex, setActiveIndex] = useState(() =>
+    count > 0 ? Math.min(2, count - 1) : 0,
+  );
 
   useEffect(() => {
-    const timer = setInterval(next, 5000);
+    if (count === 0) {
+      setActiveIndex(0);
+      return;
+    }
+    setActiveIndex((prev) => Math.min(prev, count - 1));
+  }, [count]);
+
+  const next = useCallback(() => {
+    if (count === 0) return;
+    setActiveIndex((prev) => (prev + 1) % count);
+  }, [count]);
+
+  const prev = useCallback(() => {
+    if (count === 0) return;
+    setActiveIndex((prev) => (prev - 1 + count) % count);
+  }, [count]);
+
+  useEffect(() => {
+    if (count < 2) return;
+    const timer = setInterval(next, AUTO_ADVANCE_MS);
     return () => clearInterval(timer);
-  }, [next]);
+  }, [next, count]);
+
+  const visibleTemplates = useMemo(() => templates, [templates]);
+
+  if (count === 0) {
+    return (
+      <section id="templates" className="py-28 bg-white/50 backdrop-blur-sm">
+        <div className="px-6 md:px-20 max-w-[1440px] mx-auto text-center">
+          <h2 className="section-title mb-4 italic">
+            Mẫu thiệp cưới online{' '}
+            <span className="text-brand-primary not-italic">đẹp nhất</span>
+          </h2>
+          <p className="font-sans text-on-surface-variant opacity-70 text-lg mb-8">
+            Khám phá những mẫu thiệp cưới được thiết kế tinh tế và hiện đại
+          </p>
+          <p className="text-on-surface-variant/60 text-sm">
+            Đang cập nhật mẫu thiệp. Vui lòng thử lại sau.
+          </p>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section id="templates" className="py-28 bg-white/50 backdrop-blur-sm overflow-hidden relative">
@@ -48,33 +99,43 @@ export default function TemplateGallery() {
       </div>
 
       <div className="relative w-full max-w-[1600px] mx-auto h-[600px] flex items-center justify-center perspective-1000">
-        <motion.button
-          whileHover={{ scale: 1.12, x: -4 }}
-          whileTap={{ scale: 0.95 }}
-          onClick={prev}
-          className="absolute left-4 md:left-10 z-30 w-14 h-14 rounded-2xl bg-white/90 backdrop-blur-md shadow-soft-xl flex items-center justify-center text-on-surface hover:bg-brand-primary hover:text-white transition-colors duration-400 border border-white/60"
-        >
-          <ChevronLeft size={26} />
-        </motion.button>
-        <motion.button
-          whileHover={{ scale: 1.12, x: 4 }}
-          whileTap={{ scale: 0.95 }}
-          onClick={next}
-          className="absolute right-4 md:right-10 z-30 w-14 h-14 rounded-2xl bg-white/90 backdrop-blur-md shadow-soft-xl flex items-center justify-center text-on-surface hover:bg-brand-primary hover:text-white transition-colors duration-400 border border-white/60"
-        >
-          <ChevronRight size={26} />
-        </motion.button>
+        {count > 1 && (
+          <>
+            <motion.button
+              whileHover={{ scale: 1.12, x: -4 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={prev}
+              className="absolute left-4 md:left-10 z-30 w-14 h-14 rounded-2xl bg-white/90 backdrop-blur-md shadow-soft-xl flex items-center justify-center text-on-surface hover:bg-brand-primary hover:text-white transition-colors duration-400 border border-white/60"
+            >
+              <ChevronLeft size={26} />
+            </motion.button>
+            <motion.button
+              whileHover={{ scale: 1.12, x: 4 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={next}
+              className="absolute right-4 md:right-10 z-30 w-14 h-14 rounded-2xl bg-white/90 backdrop-blur-md shadow-soft-xl flex items-center justify-center text-on-surface hover:bg-brand-primary hover:text-white transition-colors duration-400 border border-white/60"
+            >
+              <ChevronRight size={26} />
+            </motion.button>
+          </>
+        )}
 
         <div className="relative w-full h-full flex items-center justify-center">
           <AnimatePresence mode="popLayout" initial={false}>
-            {TEMPLATES.map((template, idx) => {
+            {visibleTemplates.map((template, idx) => {
               let position = idx - activeIndex;
-              if (position < -2) position += TEMPLATES.length;
-              if (position > 2) position -= TEMPLATES.length;
+              if (count > 1) {
+                if (position < -2) position += count;
+                if (position > 2) position -= count;
+              } else {
+                position = 0;
+              }
 
               const isActive = position === 0;
-              const isVisible = Math.abs(position) <= 2;
+              const isVisible = count === 1 || Math.abs(position) <= 2;
               if (!isVisible) return null;
+
+              const coupleLine = formatCoupleLine(template);
 
               return (
                 <motion.div
@@ -87,22 +148,18 @@ export default function TemplateGallery() {
                     z: -Math.abs(position) * 180,
                     rotateY: position * -18,
                     zIndex: 20 - Math.abs(position),
-                    filter: isActive ? 'blur(0px) brightness(1)' : 'blur(3px) brightness(0.92)',
+                    filter: isActive ? 'none' : 'brightness(0.92)',
                   }}
-                  transition={{
-                    type: 'spring',
-                    stiffness: 55,
-                    damping: 18,
-                    mass: 0.9,
-                  }}
+                  transition={CAROUSEL_TRANSITION}
                   whileHover={isActive ? { y: -12, transition: { duration: 0.35 } } : {}}
                   className="absolute w-[300px] md:w-[380px] h-[540px]"
                 >
-                  <div className="w-full h-full rounded-[2rem] md:rounded-[2.5rem] shadow-soft-xl overflow-hidden bg-white border border-white/40 ring-1 ring-slate-100/50">
-                    <img
-                      src={template.image}
+                  <div className="group/preview w-full h-full rounded-[2rem] md:rounded-[2.5rem] shadow-soft-xl overflow-hidden bg-white border border-white/40 ring-1 ring-slate-100/50 relative isolate [transform:translateZ(0)]">
+                    <TemplatePreviewImage
+                      src={getTemplatePreviewSrc(template)}
                       alt={template.title}
-                      className="w-full h-full object-cover select-none transition-transform duration-700 hover:scale-105"
+                      className="absolute inset-0"
+                      scrollDuration={9}
                     />
                     <AnimatePresence>
                       {isActive && (
@@ -111,9 +168,12 @@ export default function TemplateGallery() {
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: 20 }}
                           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                          className="absolute inset-x-0 bottom-0 p-8 bg-gradient-to-t from-black/85 via-black/40 to-transparent"
+                          className="absolute inset-x-0 bottom-0 p-8 bg-gradient-to-t from-black/85 via-black/40 to-transparent pointer-events-none z-10"
                         >
                           <h3 className="text-white font-serif text-2xl mb-1">{template.title}</h3>
+                          {coupleLine && (
+                            <p className="text-white/90 text-sm font-sans mb-1">{coupleLine}</p>
+                          )}
                           <p className="text-white/75 text-sm font-sans line-clamp-1">{template.description}</p>
                         </motion.div>
                       )}
@@ -127,22 +187,24 @@ export default function TemplateGallery() {
       </div>
 
       <div className="mt-14 flex flex-col items-center gap-12 relative z-10">
-        <div className="flex gap-3 items-center">
-          {TEMPLATES.map((_, idx) => (
-            <motion.button
-              key={idx}
-              onClick={() => setActiveIndex(idx)}
-              whileHover={{ scale: 1.2 }}
-              whileTap={{ scale: 0.9 }}
-              animate={{
-                width: activeIndex === idx ? 40 : 10,
-                backgroundColor: activeIndex === idx ? '#235DE6' : '#E9EFFF',
-              }}
-              transition={{ type: 'spring', stiffness: 300, damping: 22 }}
-              className="h-2.5 rounded-full"
-            />
-          ))}
-        </div>
+        {count > 1 && (
+          <div className="flex gap-3 items-center">
+            {visibleTemplates.map((_, idx) => (
+              <motion.button
+                key={idx}
+                onClick={() => setActiveIndex(idx)}
+                whileHover={{ scale: 1.2 }}
+                whileTap={{ scale: 0.9 }}
+                animate={{
+                  width: activeIndex === idx ? 40 : 10,
+                  backgroundColor: activeIndex === idx ? '#235DE6' : '#E9EFFF',
+                }}
+                transition={{ type: 'spring', stiffness: 300, damping: 22 }}
+                className="h-2.5 rounded-full"
+              />
+            ))}
+          </div>
+        )}
 
         <motion.div
           initial={{ opacity: 0, y: 20 }}

@@ -1,22 +1,40 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'motion/react';
-import { ChevronRight, Search } from 'lucide-react';
+import { ChevronRight, Loader2, Search } from 'lucide-react';
 import PageShell from '@/components/layout/page-shell';
 import TemplateCard from '@/components/templates/template-card';
 import SoftButton from '@/components/ui/SoftButton';
-import { TEMPLATE_CATEGORIES, filterTemplates } from '@/lib/templates';
-import type { TemplateCategory } from '@/lib/types';
+import { TEMPLATE_CATEGORIES, filterTemplatesList } from '@/lib/templates';
+import type { Template, TemplateCategory } from '@/lib/types';
 import { fadeUp, viewportOnce } from '@/lib/motion';
+import type { CardTemplatesResult } from '@/lib/api/card-templates';
 
-export default function TemplatesCatalog() {
+interface TemplatesCatalogProps {
+  initialTemplates: Template[];
+  initialPage: number;
+  totalRecords: number;
+  totalPages: number;
+}
+
+export default function TemplatesCatalog({
+  initialTemplates,
+  initialPage,
+  totalRecords,
+  totalPages,
+}: TemplatesCatalogProps) {
+  const [templates, setTemplates] = useState<Template[]>(initialTemplates);
+  const [page, setPage] = useState(initialPage);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [activeCategory, setActiveCategory] = useState<TemplateCategory>('all');
   const [search, setSearch] = useState('');
 
+  const hasMore = page < totalPages;
+
   const filtered = useMemo(() => {
-    const byCategory = filterTemplates(activeCategory);
+    const byCategory = filterTemplatesList(templates, activeCategory);
     const q = search.trim().toLowerCase();
     if (!q) return byCategory;
     return byCategory.filter(
@@ -24,12 +42,35 @@ export default function TemplatesCatalog() {
         t.title.toLowerCase().includes(q) ||
         t.description.toLowerCase().includes(q),
     );
-  }, [activeCategory, search]);
+  }, [activeCategory, search, templates]);
+
+  const loadMore = useCallback(async () => {
+    if (!hasMore || loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const nextPage = page + 1;
+      const res = await fetch(`/api/card-templates?page=${nextPage}&limit=12`);
+      if (!res.ok) throw new Error('load failed');
+      const data = (await res.json()) as CardTemplatesResult;
+      setTemplates((prev) => {
+        const ids = new Set(prev.map((t) => t.id));
+        const merged = [...prev];
+        for (const item of data.templates) {
+          if (!ids.has(item.id)) merged.push(item);
+        }
+        return merged;
+      });
+      setPage(data.page);
+    } catch {
+      /* keep current list */
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [hasMore, loadingMore, page]);
 
   return (
     <PageShell>
       <main className="pt-28 pb-20">
-        {/* Hero */}
         <section className="px-6 md:px-12 lg:px-20 max-w-[1440px] mx-auto mb-14">
           <motion.nav
             initial={{ opacity: 0, y: 12 }}
@@ -60,7 +101,6 @@ export default function TemplatesCatalog() {
           </motion.div>
         </section>
 
-        {/* Filters */}
         <section className="px-6 md:px-12 lg:px-20 max-w-[1440px] mx-auto mb-12">
           <div className="flex flex-col lg:flex-row gap-5 lg:items-center lg:justify-between">
             <div className="flex flex-wrap gap-2">
@@ -98,11 +138,18 @@ export default function TemplatesCatalog() {
           </div>
 
           <p className="mt-5 font-sans text-sm text-on-surface-variant/70">
-            Hiển thị <strong className="text-obsidian">{filtered.length}</strong> mẫu thiệp
+            Hiển thị <strong className="text-obsidian">{filtered.length}</strong>
+            {totalRecords > 0 ? (
+              <>
+                {' '}
+                / <strong className="text-obsidian">{totalRecords}</strong> mẫu thiệp
+              </>
+            ) : (
+              ' mẫu thiệp'
+            )}
           </p>
         </section>
 
-        {/* Grid */}
         <section className="px-6 md:px-12 lg:px-20 max-w-[1440px] mx-auto">
           <AnimatePresence mode="wait">
             <motion.div
@@ -124,25 +171,50 @@ export default function TemplatesCatalog() {
                   className="col-span-full py-20 text-center rounded-[2rem] bg-white/60 border border-white/80 shadow-soft-md"
                 >
                   <p className="font-sans text-on-surface-variant mb-4">
-                    Không tìm thấy mẫu phù hợp. Thử từ khóa hoặc danh mục khác nhé.
+                    {templates.length === 0
+                      ? 'Chưa tải được danh sách mẫu. Vui lòng thử tải lại trang.'
+                      : 'Không tìm thấy mẫu phù hợp. Thử từ khóa hoặc danh mục khác nhé.'}
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSearch('');
-                      setActiveCategory('all');
-                    }}
-                    className="text-brand-primary font-semibold text-sm hover:underline"
-                  >
-                    Xóa bộ lọc
-                  </button>
+                  {templates.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearch('');
+                        setActiveCategory('all');
+                      }}
+                      className="text-brand-primary font-semibold text-sm hover:underline"
+                    >
+                      Xóa bộ lọc
+                    </button>
+                  )}
                 </motion.div>
               )}
             </motion.div>
           </AnimatePresence>
+
+          {hasMore && (
+            <div className="mt-14 flex justify-center">
+              <motion.button
+                type="button"
+                onClick={loadMore}
+                disabled={loadingMore}
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.98 }}
+                className="inline-flex items-center gap-2 px-8 py-3.5 rounded-2xl bg-white/90 border border-slate-200/80 shadow-soft-md font-semibold text-sm text-brand-primary hover:bg-brand-primary hover:text-white transition-colors disabled:opacity-60"
+              >
+                {loadingMore ? (
+                  <>
+                    <Loader2 size={18} className="animate-spin" />
+                    Đang tải...
+                  </>
+                ) : (
+                  'Xem thêm mẫu'
+                )}
+              </motion.button>
+            </div>
+          )}
         </section>
 
-        {/* CTA */}
         <motion.section
           variants={fadeUp}
           initial="hidden"

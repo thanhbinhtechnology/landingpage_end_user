@@ -112,7 +112,14 @@ export const TEMPLATES: Template[] = [
 ];
 
 export function filterTemplates(category: TemplateCategory): Template[] {
-  if (category === 'all') return TEMPLATES;
-  if (category === 'premium') return TEMPLATES.filter((t) => t.isPremium);
-  return TEMPLATES.filter((t) => t.category === category);
+  return filterTemplatesList(TEMPLATES, category);
+}
+
+export function filterTemplatesList(
+  templates: Template[],
+  category: TemplateCategory,
+): Template[] {
+  if (category === 'all') return templates;
+  if (category === 'premium') return templates.filter((t) => t.isPremium);
+  return templates.filter((t) => t.category === category);
 }

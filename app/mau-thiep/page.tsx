@@ -1,14 +1,15 @@
 import type { Metadata } from 'next';
 import TemplatesCatalog from '@/components/templates/templates-catalog';
+import { fetchPublicCardTemplates } from '@/lib/api/card-templates';
 import { createMetadata } from '@/lib/seo';
 import { siteConfig } from '@/lib/site';
 
-export const dynamic = 'force-static';
+export const revalidate = 60;
 
 export const metadata: Metadata = createMetadata({
   title: 'Mẫu thiệp cưới online đẹp nhất',
   description:
-    'Khám phá hơn 12+ mẫu thiệp cưới online tinh tế — tối giản, cổ điển, hiện đại và Premium. Chọn mẫu, tùy chỉnh miễn phí trên WeddingLove.',
+    'Khám phá mẫu thiệp cưới online tinh tế — tối giản, cổ điển, hiện đại. Chọn mẫu, tùy chỉnh miễn phí trên WeddingLove.',
   alternates: {
     canonical: `${siteConfig.url}/mau-thiep`,
   },
@@ -20,6 +21,28 @@ export const metadata: Metadata = createMetadata({
   },
 });
 
-export default function MauThiepPage() {
-  return <TemplatesCatalog />;
+export default async function MauThiepPage() {
+  let initialTemplates: Awaited<ReturnType<typeof fetchPublicCardTemplates>>['templates'] = [];
+  let totalRecords = 0;
+  let totalPages = 1;
+  let page = 1;
+
+  try {
+    const result = await fetchPublicCardTemplates({ page: 1, limit: 12 });
+    initialTemplates = result.templates;
+    totalRecords = result.totalRecords;
+    totalPages = result.totalPages;
+    page = result.page;
+  } catch {
+    /* catalog shows empty state */
+  }
+
+  return (
+    <TemplatesCatalog
+      initialTemplates={initialTemplates}
+      initialPage={page}
+      totalRecords={totalRecords}
+      totalPages={totalPages}
+    />
+  );
 }

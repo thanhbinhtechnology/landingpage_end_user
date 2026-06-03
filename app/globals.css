@@ -170,3 +170,15 @@ html {
   transform-origin: top;
   animation: line-grow 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
+
+/* Preview thiệp: cuộn native, ẩn scrollbar — tránh blur do transform GPU */
+.template-preview-scroller {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.template-preview-scroller::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
